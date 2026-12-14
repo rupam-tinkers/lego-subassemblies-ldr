@@ -1,0 +1,713 @@
+{
+  "DriveBase_2Wheel": {
+    "ldr_file": "subassemblies/DriveBase_2Wheel.ldr",
+    "ports": [
+      {
+        "port_name": "front_frame_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -110.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_frame_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -110.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_hub_lower_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -130.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_hub_middle_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -150.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_hub_upper_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -170.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_frame_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -110.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_hub_lower_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -130.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_hub_middle_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -150.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_hub_upper_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -170.0,
+          150.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "rear_frame_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -110.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_frame_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -110.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_hub_lower_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -130.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_hub_middle_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -150.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_hub_upper_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -170.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_frame_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -110.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_hub_lower_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -130.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_hub_middle_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -150.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_hub_upper_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -170.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "top_front_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -60.0,
+          -200.0,
+          140.0
+        ],
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ]
+      },
+      {
+        "port_name": "top_front_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          60.0,
+          -200.0,
+          140.0
+        ],
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ]
+      },
+      {
+        "port_name": "top_rear_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -60.0,
+          -200.0,
+          -60.0
+        ],
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ]
+      },
+      {
+        "port_name": "top_rear_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          60.0,
+          -200.0,
+          -60.0
+        ],
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "GearBox_3to1": {
+    "ldr_file": "subassemblies/GearBox_3to1.ldr",
+    "ports": [
+      {
+        "port_name": "input_axle",
+        "connector_family": "Axle",
+        "position_ldu": [
+          -60.0,
+          0.0,
+          69.5
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "output_axle",
+        "connector_family": "Axle",
+        "position_ldu": [
+          0.0,
+          0.0,
+          69.5
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "rear_frame_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          0.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_frame_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          0.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_frame_outer_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -80.0,
+          0.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_frame_outer_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          80.0,
+          0.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "front_frame_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          0.0,
+          30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_frame_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          0.0,
+          30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_frame_outer_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -80.0,
+          0.0,
+          30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_frame_outer_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          80.0,
+          0.0,
+          30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "RackPinionLift": {
+    "ldr_file": "subassemblies/RackPinionLift.ldr",
+    "ports": [
+      {
+        "port_name": "carriage_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -20.0,
+          80.0,
+          190.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "carriage_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          20.0,
+          80.0,
+          190.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "rear_upper_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          0.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_upper_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          0.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_middle_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          80.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_middle_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          80.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_lower_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          120.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_lower_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          120.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    ]
+  },
+  "ColorSensorMount": {
+    "ldr_file": "subassemblies/ColorSensorMount.ldr",
+    "ports": [
+      {
+        "port_name": "rear_mount_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -110.0,
+          -90.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_mount_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -110.0,
+          -90.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_mount_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -110.0,
+          -90.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    ]
+  },
+  "SimpleGrabber": {
+    "ldr_file": "subassemblies/SimpleGrabber.ldr",
+    "ports": [
+      {
+        "port_name": "rear_upper_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -20.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_upper_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -20.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_upper_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -20.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_lower_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          20.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_lower_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          20.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_lower_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          20.0,
+          -70.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    ]
+  }
+}
