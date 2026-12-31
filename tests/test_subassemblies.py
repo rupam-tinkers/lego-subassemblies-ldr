@@ -24,8 +24,10 @@ from builders import build_all, kit
 from builders.__main__ import manifest
 from builders.model import AXES, EXPANSION, STUDIO, anchors, bodies, collisions, joints, read, turn, turtle
 
-NAMES = ["DriveBase_2Wheel", "GearBox_3to1", "RackPinionLift", "ColorSensorMount", "SimpleGrabber"]
-MECHANISMS = ["GearBox_3to1", "RackPinionLift", "SimpleGrabber"]
+EV3_NAMES = ["EV3_DriveBase", "EV3_ArmLift", "EV3_ColorSensorMount"]
+NAMES = ["DriveBase_2Wheel", "GearBox_3to1", "RackPinionLift", "ColorSensorMount", "SimpleGrabber", *EV3_NAMES]
+DRIVE_BASES = ["DriveBase_2Wheel", "EV3_DriveBase"]
+MECHANISMS = ["GearBox_3to1", "RackPinionLift", "SimpleGrabber", "EV3_ArmLift"]
 PORTS = json.loads((kit.ROOT / "ports.json").read_text())
 PIN, BUSH = "61332", "3713"
 
@@ -37,6 +39,11 @@ MOUNTS = {
                        ("rear_middle_left", "front_hub_upper_left"), ("rear_middle_right", "front_hub_upper_right")],
     "SimpleGrabber": [("rear_lower_left", "front_hub_upper_left"), ("rear_lower_right", "front_hub_upper_right")],
 }
+
+
+def part(name, ldraw_id):
+    """The kit part that a module uses."""
+    return kit.part(ldraw_id, build_all()[name].kit_id)
 
 
 def text(name):
@@ -141,9 +148,9 @@ def test_studio_copy_is_the_same_model(name):
     """Regenerated exactly, with the same steps, and every body where the checked .ldr has it."""
     assert studio_text(name) == build_all()[name].ldr(studio=True), "run `python -m builders`"
     assert [l[:2] for l in studio_text(name).splitlines()] == [l[:2] for l in text(name).splitlines()]
-    stems = {i: stem for stem, i in STUDIO.items()}
-    checked = [(s if s != "39370c01" else "39370", p.matrix) for s, p in items(name)]
-    copied = [(stems.get(l.ldraw_id, l.ldraw_id), l.pose.matrix) for l in read(studio_text(name))
+    ids = STUDIO | {"39370c01": "39370", "95646": "95646c01"}
+    checked = [(ids.get(s, s), p.matrix) for s, p in items(name)]
+    copied = [(l.ldraw_id, l.pose.matrix) for l in read(studio_text(name))
               if l.ldraw_id != "52629"]
     assert [s for s, _ in copied] == [s for s, _ in checked]
     assert np.allclose([m for _, m in copied], [m for _, m in checked], atol=1e-6)
@@ -170,7 +177,7 @@ def test_studio_part_has_the_same_origin(stem):
 @pytest.mark.parametrize("name", NAMES)
 def test_parts_are_in_the_kit_within_quantity(name):
     for ldraw_id, used in Counter(leaf.ldraw_id for leaf in read(text(name))).items():
-        assert used <= kit.part(ldraw_id).quantity, ldraw_id
+        assert used <= part(name, ldraw_id).quantity, ldraw_id
 
 
 @pytest.mark.parametrize("name", MOUNTS)
@@ -183,7 +190,7 @@ def test_drive_base_plus_one_module_is_buildable_from_one_kit(name):
 # --- geometry -----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("stem", [s for s in EXPANSION if s != "39370c01"])
+@pytest.mark.parametrize("stem", [s for s in EXPANSION if s not in ("39370c01", "95646")])
 def test_collider_body_matches_the_kit_part(stem):
     """The cable-less BrickNet body has the same connectors as the KG part it stands in for."""
     (ldraw_id, offset), = EXPANSION[stem]
@@ -223,10 +230,11 @@ def test_mechanism_is_clear_over_its_full_stroke(name):
 def motor_anchors(name):
     placed = items(name)
     graph = joints(placed)
-    return [len(anchors(placed, graph, i)) for i, (stem, _) in enumerate(placed) if stem in ("54696p01", "54675")]
+    return [len(anchors(placed, graph, i)) for i, (stem, _) in enumerate(placed) if stem in ("54696p01", "54675", "95658", "99455")]
 
 
-@pytest.mark.parametrize("name, motors", [("DriveBase_2Wheel", 2), ("RackPinionLift", 1), ("SimpleGrabber", 1)])
+@pytest.mark.parametrize("name, motors", [("DriveBase_2Wheel", 2), ("RackPinionLift", 1), ("SimpleGrabber", 1),
+                                          ("EV3_DriveBase", 2)])
 def test_motors_have_two_or_more_anchor_pins(name, motors):
     found = motor_anchors(name)
     assert len(found) == motors and min(found) >= 2
@@ -282,6 +290,85 @@ def test_grabber_jaws_mirror_each_other_at_every_angle():
         assert tips[0] == pytest.approx((-tips[1][0], *tips[1][1:]))
 
 
+# --- EV3 rover --------------------------------------------------------------------
+
+# Where the modules go on EV3_DriveBase, and the port pairs that must meet there.
+EV3_ROVER = {
+    "EV3_ArmLift": (ba.spin((0, 1, 0), 180),
+                    [("rear_right", "rear_left"), ("rear_left", "rear_center"), ("side", "rear_side")]),
+    "EV3_ColorSensorMount": (move(0, 0, 230),
+                             [("rear_left", "front_lower_left"), ("rear_right", "front_lower_right")]),
+}
+
+
+def ev3_rover(arm=0.0):
+    """The drive base with both modules and the connecting pins, and the index pairs that turn with the lift motor."""
+    base, lift = ports("EV3_DriveBase"), build_all()["EV3_ArmLift"]
+    robot = items("EV3_DriveBase")
+    coupled = {frozenset(len(robot) + i.index for i in (lift.motion.motor, driven)) for driven in lift.motion.driven}
+    for name, (place, pairs) in EV3_ROVER.items():
+        robot += [(stem, place @ pose) for stem, pose in (lift.posed(arm) if name == lift.name else items(name))]
+        robot += [("2780", probe(base[b])[1]) for _, b in pairs]
+    return robot, coupled
+
+
+@pytest.mark.parametrize("name", EV3_ROVER)
+def test_ev3_module_ports_meet_the_drive_base(name):
+    place, pairs = EV3_ROVER[name]
+    for a, b in pairs:
+        mine, theirs = ports(name)[a], ports("EV3_DriveBase")[b]
+        assert place(mine["position_ldu"]) == pytest.approx(theirs["position_ldu"])
+        assert np.add(place.dir(mine["axis"]), theirs["axis"]) == pytest.approx(0)
+
+
+def test_ev3_rover_is_one_piece_and_buildable_from_one_set():
+    robot, coupled = ev3_rover()
+    assert collisions(robot, coupled) == [] and len(joints(robot).components) == 1
+    used = Counter(EXPANSION[stem][0][0] if stem in EXPANSION else stem for stem, _ in robot)
+    assert {i: n for i, n in used.items() if n > kit.part(i, kit.EV3).quantity} == {}
+
+
+def test_ev3_arm_is_clear_of_the_robot_over_its_full_travel():
+    motion = build_all()["EV3_ArmLift"].motion
+    for q in np.linspace(motion.lo, motion.hi, 24):
+        assert collisions(*ev3_rover(q)) == [], f"arm at {q:g} degrees"
+
+
+def test_ev3_drive_base_stands_on_two_wheels_and_two_supports():
+    placed = items("EV3_DriveBase")
+    for stem in ("44309", "42610"):
+        assert lowest([x for x in placed if x[0] == stem]) == pytest.approx(0, abs=0.1)
+    assert lowest(placed) == pytest.approx(0, abs=0.1)
+    ba.check(build_all()["EV3_DriveBase"].asm, stability=True)
+
+
+def test_ev3_brick_leaves_room_for_the_rechargeable_battery():
+    """It reaches 108 LDU below the brick's origin, the AA lid only 90. LDraw 95656, |x| <= 50, |z| <= 111."""
+    placed = items("EV3_DriveBase")
+    _, brick = next(x for x in placed if x[0] == "95646")
+    for stem, pose in placed:
+        (x0, y0, z0), (x1, _, z1) = (f(c) for f, c in (
+            (lambda v: np.min(v, 0), [brick.inv(pose(c)) for c in product(*zip(*ba.measure(stem)))]),
+            (lambda v: np.max(v, 0), [brick.inv(pose(c)) for c in product(*zip(*ba.measure(stem)))])))
+        if stem != "95646" and x0 < 50 and x1 > -50 and z0 < 111 and z1 > -111:
+            assert y0 >= 107, stem
+
+
+def test_ev3_hooks_are_level_just_above_the_ground_when_lowered():
+    lift = build_all()["EV3_ArmLift"]
+    hooks = [pose for stem, pose in lift.posed(lift.motion.lo) if stem == "32140"]
+    assert len(hooks) == 2
+    for pose in hooks:
+        assert pose.dir((0, 0, 1)) == pytest.approx((0, 0, 1))
+        assert pose((0, 0, 0))[1] + 9 == pytest.approx(-9)
+
+
+def test_ev3_color_sensor_looks_down_from_one_to_two_studs():
+    pose = next(pose for stem, pose in items("EV3_ColorSensorMount") if stem == "95650")
+    assert pose.dir((0, 0, -1)) == pytest.approx((0, 1, 0))  # The lens is the native -Z face.
+    assert 20 <= -pose((0, -46, -70))[1] <= 40
+
+
 # --- ports --------------------------------------------------------------------------
 
 
@@ -294,7 +381,7 @@ def test_port_schema(name):
         assert set(p) == {"port_name", "connector_family", "position_ldu", "axis"}
         assert p["connector_family"] in {"Pin", "Axle", "Stud", "Hinge", "Ball"}
         assert len(p["position_ldu"]) == 3 and np.linalg.norm(p["axis"]) == pytest.approx(1)
-    if name != "DriveBase_2Wheel":
+    if name not in DRIVE_BASES:
         assert sum(p["connector_family"] == "Pin" and p["axis"] == [0, 0, -1] for p in entry["ports"]) >= 2
 
 
@@ -325,16 +412,25 @@ def test_module_mounts_on_the_drive_base(name):
 # --- SHACL --------------------------------------------------------------------------
 
 
-def conforms(ttl):
-    data = kit.graph() + Graph().parse(data=ttl, format="turtle")
+def conforms(ttl, kit_id=kit.SPIKE):
+    data = kit.graph(kit_id) + Graph().parse(data=ttl, format="turtle")
     ok, _, report = validate(data, shacl_graph=Graph().parse(kit.SHAPES, format="turtle"), advanced=True)
     return ok, report
 
 
-@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("name", [n for n in NAMES if n != "EV3_ArmLift"])
 def test_design_conforms_to_the_kg_shapes(name):
-    ok, report = conforms(turtle(build_all()[name]))
+    ok, report = conforms(turtle(build_all()[name]), build_all()[name].kit_id)
     assert ok, report
+
+
+def test_ev3_arm_lift_motor_is_anchored_by_the_drive_base():
+    """The pins that hold this motor are the ones that attach the module, so only the whole robot conforms."""
+    ok, report = conforms(turtle(build_all()["EV3_ArmLift"]), kit.EV3)
+    assert not ok and report.count("Source Shape: ") == report.count("Source Shape: lrsh:MotorDualAnchorShape") == 1
+    robot, _ = ev3_rover()
+    graph = joints(robot)
+    assert [len(anchors(robot, graph, i)) for i, (stem, _) in enumerate(robot) if stem == "99455"] == [3]
 
 
 def test_shacl_check_can_fail():

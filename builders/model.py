@@ -32,6 +32,7 @@ EXPANSION: dict[str, tuple[tuple[str, Pose], ...]] = {
     "54675": (("54675c01", ba.ID),),
     "37308": (("37308c01", move(0, 0, 49)),),
     "39370c01": (("39370", ba.ID), ("52629", move(0, 46, 0))),
+    "95646": (("95646c01", ba.ID),),  # The EV3 Brick without its battery door.
 }
 # BrickNet stem -> BrickLink Studio's file for the same part, in the same frame. Studio has its own
 # library: it shows an id it lacks as a red "?" NullBrick, and its 37308c01 has a different origin
@@ -95,6 +96,7 @@ class Model:
 
     name: str
     title: str
+    kit_id: str = kit.SPIKE
     asm: ba.Assembly = field(init=False)
     steps: list[int] = field(default_factory=list)  # part count at the end of each step
     ports: list[Port] = field(default_factory=list)
@@ -108,7 +110,7 @@ class Model:
     # --- building --------------------------------------------------------------------
 
     def _color(self, stem: str) -> int:
-        return kit.part(EXPANSION.get(stem, ((stem, None),))[0][0]).color
+        return kit.part(EXPANSION.get(stem, ((stem, None),))[0][0], self.kit_id).color
 
     def root(self, stem: str, at, orient: Pose = ba.ID) -> ba.Occurrence:
         """First part of the assembly."""
@@ -142,6 +144,14 @@ class Model:
                                  color=self._color(stem))
         if dist(placed.pose.t, want.t) > 1e-6 or not np.allclose(placed.pose.rot, want.rot, atol=1e-9):
             raise AssertionError(f"{stem} landed at {placed.pose.t}, wanted {at}")
+        return placed
+
+    def tyre(self, stem: str, rim: ba.Occurrence) -> ba.Occurrence:
+        """Put a tyre on a rim. BrickNet types this joint "fixed": both parts share one origin."""
+        a, b = (next(c for c in cs if c.kind == "fixed") for cs in (rim.connectors(), ba.connectors(stem)))
+        placed = self.asm.attach(stem, to=a, by=b, color=self._color(stem))
+        if dist(placed.pose.t, rim.pose.t) > 1e-6:
+            raise AssertionError(f"{stem} landed at {placed.pose.t}, not on {rim.what} at {rim.pose.t}")
         return placed
 
     def step(self) -> None:
@@ -192,7 +202,7 @@ class Model:
             for p in ba.parts(self.asm)[start:end]:
                 for ldraw_id, offset in table.get(p.stem, ((p.stem, ba.ID),)):
                     world = p.pose @ offset
-                    lines.append(line(p.color if ldraw_id != "52629" else kit.part(ldraw_id).color,
+                    lines.append(line(p.color if ldraw_id != "52629" else kit.part(ldraw_id, self.kit_id).color,
                                       world, ldraw_id))
             lines.append("0 STEP")
             start = end
@@ -278,8 +288,8 @@ def turtle(model: Model) -> str:
     items = bodies(leaves)
     graph = joints(items)
     kg = {stem: EXPANSION.get(stem, ((stem, None),))[0][0] for stem, _ in items}
-    uri = {i: str(kit.part(i).uri) for i in {leaf.ldraw_id for leaf in leaves}}
-    motors = [i for i, (stem, _) in enumerate(items) if "Motor" in kit.part(kg[stem]).classes]
+    uri = {i: str(kit.part(i, model.kit_id).uri) for i in {leaf.ldraw_id for leaf in leaves}}
+    motors = [i for i, (stem, _) in enumerate(items) if "Motor" in kit.part(kg[stem], model.kit_id).classes]
 
     def tag(ldraw_id: str) -> str:
         return f"d:part_{ldraw_id}"
@@ -307,7 +317,8 @@ def turtle(model: Model) -> str:
         ends = [usage.get(j, tag(kg[items[j][0]])) for j, _ in (male, female)]
         # An axle turning in a round hole is a bearing: BrickNet types it axle-in-pin-hole, the KG's
         # families would call it a mismatch, so only same-family joints are asserted.
-        if FAMILY.get(male[1]) == FAMILY.get(female[1]):
+        # A tyre on its rim is not a connector joint at all.
+        if male[1] in FAMILY and FAMILY[male[1]] == FAMILY.get(female[1]):
             seen[(*ends, FAMILY[male[1]])] = None
     for n, (a, b, family) in enumerate(seen, 1):
         has["hasConnection"].append(f"d:joint_{n}")
@@ -333,6 +344,16 @@ def connector(items, i: int, native: int) -> ba.Connector:
     return ba.connectors(items[i][0])[native]
 
 
+def on_output_hub(motor: str, hole: ba.Connector) -> bool:
+    """Whether a motor's pin hole turns with its output instead of being part of the housing."""
+    x, y, z = hole.at
+    if motor == "95658":  # EV3 large: four holes around the shaft, which runs along X.
+        return abs(hole.axis[0]) > 0.9 and np.hypot(y, z) < 25
+    if motor == "99455":  # EV3 medium: only the cross hole turns.
+        return False
+    return y < -35 and abs(hole.axis[1]) > 0.9  # SPIKE: holes along the shaft, y = -40.
+
+
 def anchors(items, graph, motor: int) -> set[int]:
     """Pins that fix a motor's housing to at least one other part (its output hub does not count)."""
     neighbours: dict[int, list[tuple[int, int]]] = {}  # part -> (own connector, other part)
@@ -342,7 +363,6 @@ def anchors(items, graph, motor: int) -> set[int]:
     out = set()
     for c, pin in neighbours.get(motor, ()):
         hole = connector(items, motor, c)
-        on_hub = hole.at[1] < -35 and abs(hole.axis[1]) > 0.9  # Output face: holes along the shaft, y = -40.
-        if hole.type == "socket" and not on_hub and any(j != motor for _, j in neighbours[pin]):
+        if hole.type == "socket" and not on_output_hub(items[motor][0], hole) and any(j != motor for _, j in neighbours[pin]):
             out.add(pin)
     return out
