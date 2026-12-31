@@ -1,6 +1,6 @@
 # lego-subassemblies-ldr
 
-A reusable library of collision-checked, kit-grounded LEGO Education SPIKE Prime (`45678-1`) mechanical robotics sub-assemblies in **LDraw (`.ldr`)** format, complete with a machine-readable **external attachment port manifest (`ports.json`)**.
+A reusable library of collision-checked, kit-grounded mechanical robotics sub-assemblies for LEGO Education SPIKE Prime (`45678-1`) and MINDSTORMS EV3 (`31313-1`) in **LDraw (`.ldr`)** format, complete with a machine-readable **external attachment port manifest (`ports.json`)**.
 
 Instead of asking an LLM to calculate raw 3D rotation matrices from scratch, this repository provides pre-validated building blocks—built with [`BrickNet` / `BrickAgent`](https://github.com/kulits/BrickNet)—that higher-level agents and MCP tools can compose deterministically by snapping typed connectors (`Pin`, `Axle`, `Stud`, `Hinge`, `Ball`).
 
@@ -10,7 +10,7 @@ Instead of asking an LLM to calculate raw 3D rotation matrices from scratch, thi
 
 ## Sub-Assembly Catalog
 
-All sub-assemblies use only parts available inside a single **SPIKE Prime Core Set (`45678-1`)**, pass convex-collider intersection checks, and include `0 STEP` markers for automatic instruction generation in BrickLink Studio.
+Each sub-assembly uses only the parts of one set. Names that start with `EV3_` are for **MINDSTORMS EV3 (`31313-1`)**, the others for the **SPIKE Prime Core Set (`45678-1`)**. All pass convex-collider intersection checks, and include `0 STEP` markers for automatic instruction generation in BrickLink Studio.
 
 | Sub-Assembly | Parts | Mechanical Function | Exposed Ports |
 | :--- | :--- | :--- | :--- |
@@ -19,14 +19,18 @@ All sub-assemblies use only parts available inside a single **SPIKE Prime Core S
 | [`RackPinionLift`](subassemblies/RackPinionLift.ldr) | 34 | Large motor, 12T pinion and 1×13 gear rack lift a carriage 4 studs along two guide axles | 6 rear `Pin`, 2 `Pin` on the moving carriage |
 | [`ColorSensorMount`](subassemblies/ColorSensorMount.ldr) | 18 | Holds the Color Sensor facing down, lens 21 LDU (1 stud) above the mat | 3 rear `Pin` |
 | [`SimpleGrabber`](subassemblies/SimpleGrabber.ldr) | 40 | Large motor closes two mirrored jaws, synchronised by a bevel idler; each jaw swings 65° | 6 rear `Pin` |
+| [`EV3_DriveBase`](subassemblies/EV3_DriveBase.ldr) | 54 | EV3 Brick on two large motors, direct-drive wheels at the back, two support wheels in front | 10 `Pin`: front, rear |
+| [`EV3_ArmLift`](subassemblies/EV3_ArmLift.ldr) | 11 | Medium motor turns an arm with two hooks, from the ground to 60° above level | 3 `Pin` |
+| [`EV3_ColorSensorMount`](subassemblies/EV3_ColorSensorMount.ldr) | 4 | Holds the EV3 Color Sensor facing down, lens 24 LDU (about 1 cm) above the mat | 2 rear `Pin` |
 
 | | |
 | :---: | :---: |
 | ![Drive base](renders/DriveBase_2Wheel.png) | ![Gearbox](renders/GearBox_3to1.png) |
 | ![Rack lift](renders/RackPinionLift.png) | ![Color sensor mount](renders/ColorSensorMount.png) |
-| ![Grabber](renders/SimpleGrabber.png) | |
+| ![Grabber](renders/SimpleGrabber.png) | ![EV3 drive base](renders/EV3_DriveBase.png) |
+| ![EV3 arm lift](renders/EV3_ArmLift.png) | ![EV3 color sensor mount](renders/EV3_ColorSensorMount.png) |
 
-### Building a Robot From One Kit
+### Building a Robot From One SPIKE Prime Set
 
 The drive base uses both medium motors, so the lift and the grabber both use the kit's single large motor: pick one per robot. The drive base plus any one module fits within one set, as does drive base + lift + sensor mount. Drive base + sensor mount + gearbox is one blue 3L pin (`6558`) short, and drive base + sensor mount + grabber is short two `6558` and two 1×5 beams (`32316`).
 
@@ -39,6 +43,20 @@ Tested ways to attach each module to the front of the drive base:
 | `RackPinionLift` `rear_lower_*` and `rear_middle_*` | `front_hub_lower_*` and `front_hub_upper_*` |
 | `SimpleGrabber` `rear_lower_left/right` | `front_hub_upper_left/right` |
 
+### Building the EV3 Rover
+
+`EV3_DriveBase`, `EV3_ArmLift` and `EV3_ColorSensorMount` together fit within one 31313 set. **Nobody has built it yet**: it passes the collision, stock and stability checks, but a real build may still show problems.
+
+| Module ports | Drive base ports |
+| :--- | :--- |
+| `EV3_ArmLift` `rear_right`, `rear_left` and `side` | `rear_left`, `rear_center` and `rear_side` (the module faces backwards) |
+| `EV3_ColorSensorMount` `rear_left/right` | `front_lower_left/right` |
+
+- **Lift:** it has no gear or rack that can break. The arm stops on the ground or on the brick, and the motor stalls. Start the program with the arm level, and keep it within 50° each way.
+- **Its motor** is held by the three pins that attach the module, so the module alone does not pass the two-pin motor rule; the whole robot does.
+- **Batteries:** the brick sits one stud above its frame, so the thicker rechargeable battery fits too.
+- **Cables** are not drawn. The motors' sockets are at the front, the brick's motor ports at the back. The sensor's socket points up.
+
 ---
 
 ## Repository Structure
@@ -47,6 +65,7 @@ Tested ways to attach each module to the front of the drive base:
 lego-subassemblies-ldr/
 ├── builders/
 │   ├── drive_base.py, gearbox.py, rack_lift.py, sensor_mount.py, grabber.py
+│   ├── ev3_drive_base.py, ev3_arm_lift.py, ev3_sensor_mount.py
 │   ├── model.py              # Grid-checked typed joints, collision checks, LDraw/port/SHACL export
 │   ├── kit.py                # Read-only access to the lego-robotics-kg graph
 │   └── render.py             # PNG renders through ldraw-mcp
@@ -91,7 +110,7 @@ lego-subassemblies-ldr/
 
 - **Frame:** LDraw axes, +X right, +Y down, +Z front. `DriveBase_2Wheel` and `ColorSensorMount` have the ground at Y = 0.
 - **`Pin` ports are round holes.** `position_ldu` is the mouth of the hole, exactly where the collar of a half-inserted `61332` pin sits. **`Axle` ports are protruding axles**, and the position is the tip.
-- **To mate two `Pin` ports,** move one module until the positions coincide and the axes point in opposite directions, then add one `61332` pin centred on that point. Use at least two ports per module.
+- **To mate two `Pin` ports,** move one module until the positions coincide and the axes point in opposite directions, then add one `61332` pin centred on that point. For the EV3 modules use the same pin's other version, `2780`. Use at least two ports per module.
 - The carriage ports of `RackPinionLift` are given at mid-stroke and move ±40 LDU in Y.
 
 ---

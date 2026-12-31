@@ -709,5 +709,230 @@
         ]
       }
     ]
+  },
+  "EV3_DriveBase": {
+    "ldr_file": "subassemblies/EV3_DriveBase.ldr",
+    "ports": [
+      {
+        "port_name": "rear_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -40.0,
+          -154.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -154.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -154.0,
+          -30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_side",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -70.0,
+          -114.0,
+          -40.0
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "port_name": "front_upper_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -20.0,
+          -154.0,
+          230.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_upper_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -154.0,
+          230.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_upper_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          20.0,
+          -154.0,
+          230.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_lower_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -20.0,
+          -74.0,
+          230.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_lower_center",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -74.0,
+          230.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "port_name": "front_lower_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          20.0,
+          -74.0,
+          230.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "EV3_ArmLift": {
+    "ldr_file": "subassemblies/EV3_ArmLift.ldr",
+    "ports": [
+      {
+        "port_name": "rear_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          0.0,
+          -154.0,
+          30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          40.0,
+          -154.0,
+          30.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "side",
+        "connector_family": "Pin",
+        "position_ldu": [
+          70.0,
+          -114.0,
+          40.0
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "EV3_ColorSensorMount": {
+    "ldr_file": "subassemblies/EV3_ColorSensorMount.ldr",
+    "ports": [
+      {
+        "port_name": "rear_left",
+        "connector_family": "Pin",
+        "position_ldu": [
+          -20.0,
+          -74.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "port_name": "rear_right",
+        "connector_family": "Pin",
+        "position_ldu": [
+          20.0,
+          -74.0,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    ]
   }
 }
