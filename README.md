@@ -45,7 +45,7 @@ Tested ways to attach each module to the front of the drive base:
 
 ### Building the EV3 Rover
 
-`EV3_DriveBase`, `EV3_ArmLift` and `EV3_ColorSensorMount` together fit within one 31313 set. **Nobody has built it yet**: it passes the collision, stock and stability checks, but a real build may still show problems.
+`EV3_DriveBase`, `EV3_ArmLift` and `EV3_ColorSensorMount` together fit within one 31313 set. The rover passes the collision, stock and stability checks. It was **built with real bricks** on 1 January 2027: everything went together as designed, and it is solid and stable. It has not run a program yet. See the [photos](https://rupam-tinkers.github.io/lego-robotics-ai/story.html#ev3-build) and the [build report](https://github.com/rupam-tinkers/lego-robotics-kg/blob/main/docs/physical_audit_ev3_rover.md).
 
 | Module ports | Drive base ports |
 | :--- | :--- |
@@ -55,7 +55,8 @@ Tested ways to attach each module to the front of the drive base:
 - **Lift:** it has no gear or rack that can break. The arm stops on the ground or on the brick, and the motor stalls. Start the program with the arm level, and keep it within 50° each way.
 - **Its motor** is held by the three pins that attach the module, so the module alone does not pass the two-pin motor rule; the whole robot does.
 - **Batteries:** the brick sits one stud above its frame, so the thicker rechargeable battery fits too.
-- **Cables** are not drawn. The motors' sockets are at the front, the brick's motor ports at the back. The sensor's socket points up.
+- **Cables** are not drawn. The motors' sockets are at the front, the brick's motor ports at the back. The sensor's socket points up. All ports are easy to reach, but the motor cables end at the back, where the arm moves. Run them along the right side, between the brick and the motors, because the arm is on the left. Then move the arm by hand through its whole travel to check that nothing catches.
+- **Color sensor:** its last steps show the sensor before the parts that hold it. Look at the finished model first.
 
 ---
 
