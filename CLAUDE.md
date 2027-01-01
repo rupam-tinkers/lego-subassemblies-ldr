@@ -52,7 +52,7 @@ Every sub-assembly in `subassemblies/*.ldr` must have a matching top-level key i
 9. **Motor output hubs are one stud deep:** an axle that goes further collides with the motor body. Equal-size kit gears never mesh at whole-stud spacing (see `grabber.py`).
 10. **Studio ids:** Studio draws ids missing from its library as "?" NullBricks. When a builder uses a new part, the `test_studio_*` tests show whether it needs an entry in `STUDIO` in `model.py`.
 
-11. **EV3 modules:** names start with `EV3_`. The motors' cable sockets must stay free: they are part of the colliders, the cables are not. Keep 1 stud under the brick for the rechargeable battery (LDraw `95656`), which its collider leaves out. Put tyres on with `Model.tyre`. An axle and the parts keyed to it by a cross hole must have the same angle; the colliders show it when they do not.
+11. **EV3 modules:** names start with `EV3_`. The motors' cable sockets must stay free: they are part of the colliders, the cables are not. Keep 1 stud under the brick for the rechargeable battery (LDraw `95656`), which its collider leaves out. The first real build showed that the motor cables end at the back, next to the moving arm: leave them a route on the side without the arm. Put tyres on with `Model.tyre`. An axle and the parts keyed to it by a cross hole must have the same angle; the colliders show it when they do not.
 
 ## Common Commands
 - Regenerate `.ldr` files, `StudioCompatible/` and `ports.json`: `/opt/homebrew/Caskroom/miniconda/base/envs/lego-ai/bin/python -m builders`
